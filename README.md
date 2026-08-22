@@ -86,13 +86,13 @@ graph TD
 ## Team
 Our team collaborated seamlessly across different domains to bring GlobeTrotter to life:
 
-* **[Your Name]** – **Full Stack Development**
+* **[Akshat Bhatt]** – **Full Stack Development**
   * Architected the core system, integrated the frontend with the backend, and managed the database schema.
 * **Nisarg Patel B** – **Frontend Development**
   * Built the interactive React UI, implemented Tailwind styling, and developed the complex Itinerary Builder components.
 * **Nisarg Patel** – **Backend Development**
   * Created the Flask REST API, implemented routing blueprints, and developed robust data validation for trips and activities.
-* **Khusi** – **UI/UX Design & Media**
+* **Khushi** – **UI/UX Design & Media**
   * Designed the application logo, crafted the user experience flow, and produced the project's video presentation.
 
 ## Getting Started
