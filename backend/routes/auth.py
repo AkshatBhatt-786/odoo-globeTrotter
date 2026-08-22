@@ -33,7 +33,15 @@ def register():
         conn.commit()
         new_user_id = cursor.lastrowid # Get the newly created User's ID
         
-        return jsonify({'message': 'User registered successfully!', 'user_id': new_user_id}), 201
+        # Return the user object directly to log them in automatically
+        return jsonify({
+            'message': 'User registered successfully!',
+            'user': {
+                'id': new_user_id,
+                'full_name': full_name,
+                'email': email
+            }
+        }), 201
         
     except sqlite3.IntegrityError:
         # The database throws this error because email must be UNIQUE
