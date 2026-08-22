@@ -5,12 +5,12 @@ from database import get_db_connection
 
 auth_bp = Blueprint('auth_bp', __name__)
 
-# * 1. REGISTER ENDPOINT (Guest user becomes Traveler)
+# * 1. REGISTER ENDPOINT
 @auth_bp.route('/register', methods=['POST'])
 def register():
     data = request.get_json()
     
-    # validating the input data
+    # Validating the input data
     if not data or not data.get('email') or not data.get('password') or not data.get('full_name'):
         return jsonify({'error': 'Missing required fields (full_name, email, password)'}), 400
 
@@ -18,7 +18,7 @@ def register():
     email = data['email']
     password = data['password']
     
-    # hashing the password before storing it in the database
+    # Hashing the password before storing it in the database
     hashed_pw = generate_password_hash(password)
     
     conn = get_db_connection()
@@ -33,7 +33,15 @@ def register():
         conn.commit()
         new_user_id = cursor.lastrowid # Get the newly created User's ID
         
-        return jsonify({'message': 'User registered successfully!', 'user_id': new_user_id}), 201
+        # Return the user object directly to log them in automatically
+        return jsonify({
+            'message': 'User registered successfully!',
+            'user': {
+                'id': new_user_id,
+                'full_name': full_name,
+                'email': email
+            }
+        }), 201
         
     except sqlite3.IntegrityError:
         # The database throws this error because email must be UNIQUE
@@ -41,8 +49,7 @@ def register():
     finally:
         conn.close()
 
-# * 2. LOGIN ENDPOINT (Traveler / Admin logs in)
-
+# * 2. LOGIN ENDPOINT
 @auth_bp.route('/login', methods=['POST'])
 def login():
     data = request.get_json()
