@@ -25,7 +25,9 @@ const Login: React.FC = () => {
   const navigate = useNavigate();
   const [mode, setMode] = useState<Mode>("login");
   const [form, setForm] = useState<FormState>(initialForm);
-  const [fieldErrors, setFieldErrors] = useState<Partial<Record<keyof FormState, string>>>({});
+  const [fieldErrors, setFieldErrors] = useState<
+    Partial<Record<keyof FormState, string>>
+  >({});
   const [formError, setFormError] = useState<string | null>(null);
   const [infoMessage, setInfoMessage] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
@@ -39,11 +41,12 @@ const Login: React.FC = () => {
     setInfoMessage(null);
   };
 
-  const updateField = (key: keyof FormState) => (e: React.ChangeEvent<HTMLInputElement>) => {
-    setForm((prev) => ({ ...prev, [key]: e.target.value }));
-    setFieldErrors((prev) => ({ ...prev, [key]: undefined }));
-    setFormError(null);
-  };
+  const updateField =
+    (key: keyof FormState) => (e: React.ChangeEvent<HTMLInputElement>) => {
+      setForm((prev) => ({ ...prev, [key]: e.target.value }));
+      setFieldErrors((prev) => ({ ...prev, [key]: undefined }));
+      setFormError(null);
+    };
 
   const validate = (): boolean => {
     const errors: Partial<Record<keyof FormState, string>> = {};
@@ -88,23 +91,22 @@ const Login: React.FC = () => {
         setUser(res.data.user);
         navigate("/dashboard");
       } else {
-        await apiClient.post("/auth/register", {
+        const res = await apiClient.post("/auth/register", {
           full_name: form.fullName.trim(),
           email: form.email.trim(),
           password: form.password,
         });
-        // Backend register doesn't log the user in automatically, so we
-        // drop them into the login form with their email pre-filled.
-        setMode("login");
-        setForm((prev) => ({ ...initialForm, email: prev.email.trim() }));
-        setInfoMessage("Account created. Log in to continue.");
+
+        // Automatically log the user in after a successful registration
+        setUser(res.data.user);
+        navigate("/dashboard");
       }
     } catch (err: any) {
       const apiMessage = err?.response?.data?.error;
       if (apiMessage) {
         setFormError(apiMessage);
       } else if (err?.code === "ERR_NETWORK") {
-        setFormError("Can't reach the server. Is the Flask backend running on port 5000?");
+        setFormError("Can't reach the server. Please check your connection.");
       } else {
         setFormError("Something went wrong. Please try again.");
       }
@@ -115,44 +117,61 @@ const Login: React.FC = () => {
 
   const handleForgotPassword = () => {
     if (!form.email.trim() || !EMAIL_RE.test(form.email.trim())) {
-      setFieldErrors((prev) => ({ ...prev, email: "Enter your email above first." }));
+      setFieldErrors((prev) => ({
+        ...prev,
+        email: "Enter your email above first.",
+      }));
       return;
     }
-    setInfoMessage(`If ${form.email.trim()} has an account, a reset link is on its way.`);
+    setInfoMessage(
+      `If ${form.email.trim()} has an account, a reset link is on its way.`,
+    );
   };
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] w-full -mx-4 sm:-mx-6 lg:-mx-8 -my-8 flex">
+    <div className="min-h-screen w-full flex bg-slate-50">
       <div className="flex w-full">
-        {/* Left brand / illustration panel */}
-        <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-gradient-to-br from-primary-700 via-primary-600 to-primary-900 text-white">
-          <FlightPathIllustration />
+        {/* Left brand / image panel */}
+        <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden text-white bg-slate-900">
+          <img
+            src="https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?q=80&w=2000&auto=format&fit=crop"
+            alt="Beautiful travel destination"
+            className="absolute inset-0 w-full h-full object-cover"
+          />
+          <div className="absolute inset-0 bg-slate-900/40" />{" "}
+          {/* Dark overlay for readability */}
           <div className="relative z-10 flex flex-col justify-between p-12 w-full">
             <div className="flex items-center gap-2">
               <CompassIcon className="w-7 h-7" />
-              <span className="font-display font-semibold text-lg tracking-tight">GlobeTrotter</span>
+              <span className="font-display font-semibold text-lg tracking-tight">
+                GlobeTrotter
+              </span>
             </div>
 
             <div className="max-w-md">
-              <h1 className="font-display text-4xl font-bold leading-tight mb-4">
+              <h1 className="font-display text-4xl font-bold leading-tight mb-4 drop-shadow-md">
                 Plan less.
                 <br />
                 Travel more.
               </h1>
-              <p className="text-primary-100 text-base leading-relaxed">
-                Build multi-city itineraries, track budgets, and share your trip with
-                friends &mdash; all from one place.
+              <p className="text-slate-100 text-base leading-relaxed drop-shadow">
+                Build multi-city itineraries, track budgets, and share your trip
+                with friends &mdash; all from one place.
               </p>
             </div>
 
-            <div className="flex items-center gap-6 text-primary-100 text-sm">
+            <div className="flex items-center gap-6 text-slate-100 text-sm drop-shadow">
               <div>
-                <p className="font-display text-2xl font-bold text-white">12k+</p>
+                <p className="font-display text-2xl font-bold text-white">
+                  12k+
+                </p>
                 <p>trips planned</p>
               </div>
-              <div className="w-px h-8 bg-primary-400/40" />
+              <div className="w-px h-8 bg-white/40" />
               <div>
-                <p className="font-display text-2xl font-bold text-white">80+</p>
+                <p className="font-display text-2xl font-bold text-white">
+                  80+
+                </p>
                 <p>countries covered</p>
               </div>
             </div>
@@ -160,7 +179,7 @@ const Login: React.FC = () => {
         </div>
 
         {/* Right auth form panel */}
-        <div className="flex-1 flex items-center justify-center px-4 py-10 sm:px-6 bg-slate-50">
+        <div className="flex-1 flex items-center justify-center px-4 py-10 sm:px-6">
           <div className="w-full max-w-sm">
             <div className="lg:hidden flex items-center gap-2 justify-center mb-8">
               <CompassIcon className="w-6 h-6 text-primary-600" />
@@ -171,7 +190,10 @@ const Login: React.FC = () => {
 
             <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-7 sm:p-8">
               {/* Mode toggle */}
-              <div className="grid grid-cols-2 gap-1 bg-slate-100 rounded-lg p-1 mb-6" role="tablist">
+              <div
+                className="grid grid-cols-2 gap-1 bg-slate-100 rounded-lg p-1 mb-6"
+                role="tablist"
+              >
                 <button
                   type="button"
                   role="tab"
@@ -258,7 +280,9 @@ const Login: React.FC = () => {
                     <LockIcon className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
                       type={showPassword ? "text" : "password"}
-                      autoComplete={mode === "login" ? "current-password" : "new-password"}
+                      autoComplete={
+                        mode === "login" ? "current-password" : "new-password"
+                      }
                       value={form.password}
                       onChange={updateField("password")}
                       placeholder="********"
@@ -268,15 +292,24 @@ const Login: React.FC = () => {
                       type="button"
                       onClick={() => setShowPassword((s) => !s)}
                       className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
-                      aria-label={showPassword ? "Hide password" : "Show password"}
+                      aria-label={
+                        showPassword ? "Hide password" : "Show password"
+                      }
                     >
-                      {showPassword ? <EyeOffIcon className="w-4 h-4" /> : <EyeIcon className="w-4 h-4" />}
+                      {showPassword ? (
+                        <EyeOffIcon className="w-4 h-4" />
+                      ) : (
+                        <EyeIcon className="w-4 h-4" />
+                      )}
                     </button>
                   </div>
                 </Field>
 
                 {mode === "signup" && (
-                  <Field label="Confirm password" error={fieldErrors.confirmPassword}>
+                  <Field
+                    label="Confirm password"
+                    error={fieldErrors.confirmPassword}
+                  >
                     <div className="relative">
                       <LockIcon className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                       <input
@@ -314,8 +347,8 @@ const Login: React.FC = () => {
                       ? "Logging in..."
                       : "Creating account..."
                     : mode === "login"
-                    ? "Log in"
-                    : "Create account"}
+                      ? "Log in"
+                      : "Create account"}
                 </button>
               </form>
 
@@ -361,116 +394,194 @@ const inputClass = (hasError: boolean, hasRightIcon = false) =>
       : "border-slate-200 focus:ring-primary-200 focus:border-primary-400"
   }`;
 
-const Field: React.FC<{ label: string; error?: string; children: React.ReactNode }> = ({
-  label,
-  error,
-  children,
-}) => (
+const Field: React.FC<{
+  label: string;
+  error?: string;
+  children: React.ReactNode;
+}> = ({ label, error, children }) => (
   <div>
-    <label className="block text-xs font-semibold text-slate-600 mb-1.5">{label}</label>
+    <label className="block text-xs font-semibold text-slate-600 mb-1.5">
+      {label}
+    </label>
     {children}
     {error && <p className="mt-1 text-xs text-red-600">{error}</p>}
   </div>
 );
 
-const FlightPathIllustration: React.FC = () => (
-  <svg
-    className="absolute inset-0 w-full h-full opacity-90"
-    viewBox="0 0 600 800"
-    fill="none"
-    xmlns="http://www.w3.org/2000/svg"
-    aria-hidden="true"
-  >
-    <circle cx="480" cy="120" r="220" fill="white" fillOpacity="0.04" />
-    <circle cx="60" cy="700" r="160" fill="white" fillOpacity="0.05" />
-    <path
-      d="M70 640 C 160 520, 180 420, 300 380 S 460 260, 520 150"
-      stroke="white"
-      strokeOpacity="0.5"
-      strokeWidth="2"
-      strokeDasharray="2 10"
-      strokeLinecap="round"
-    />
-    <g transform="translate(70 640)">
-      <circle r="5" fill="white" />
-      <circle r="10" fill="white" fillOpacity="0.25" />
-    </g>
-    <g transform="translate(300 380)">
-      <circle r="5" fill="white" />
-      <circle r="10" fill="white" fillOpacity="0.25" />
-    </g>
-    <g transform="translate(520 150)">
-      <circle r="6" fill="white" />
-      <circle r="12" fill="white" fillOpacity="0.3" />
-    </g>
-    <g transform="translate(300 380) rotate(-35)">
-      <path d="M0 -11 L3 -3 L11 0 L3 2 L0 11 L-3 2 L-11 0 L-3 -3 Z" fill="white" />
-    </g>
-  </svg>
-);
-
 const CompassIcon: React.FC<{ className?: string }> = ({ className }) => (
-  <svg viewBox="0 0 24 24" fill="none" className={className} xmlns="http://www.w3.org/2000/svg">
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    className={className}
+    xmlns="http://www.w3.org/2000/svg"
+  >
     <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.6" />
     <path d="M14.5 9.5 L11 11 L9.5 14.5 L13 13 Z" fill="currentColor" />
   </svg>
 );
 
 const MailIcon: React.FC<{ className?: string }> = ({ className }) => (
-  <svg viewBox="0 0 24 24" fill="none" className={className} xmlns="http://www.w3.org/2000/svg">
-    <rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" strokeWidth="1.6" />
-    <path d="M3.5 6.5 L12 13 L20.5 6.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    className={className}
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <rect
+      x="3"
+      y="5"
+      width="18"
+      height="14"
+      rx="2"
+      stroke="currentColor"
+      strokeWidth="1.6"
+    />
+    <path
+      d="M3.5 6.5 L12 13 L20.5 6.5"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
   </svg>
 );
 
 const LockIcon: React.FC<{ className?: string }> = ({ className }) => (
-  <svg viewBox="0 0 24 24" fill="none" className={className} xmlns="http://www.w3.org/2000/svg">
-    <rect x="4.5" y="10.5" width="15" height="10" rx="2" stroke="currentColor" strokeWidth="1.6" />
-    <path d="M8 10.5 V7.5 a4 4 0 0 1 8 0 v3" stroke="currentColor" strokeWidth="1.6" />
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    className={className}
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <rect
+      x="4.5"
+      y="10.5"
+      width="15"
+      height="10"
+      rx="2"
+      stroke="currentColor"
+      strokeWidth="1.6"
+    />
+    <path
+      d="M8 10.5 V7.5 a4 4 0 0 1 8 0 v3"
+      stroke="currentColor"
+      strokeWidth="1.6"
+    />
   </svg>
 );
 
 const UserIcon: React.FC<{ className?: string }> = ({ className }) => (
-  <svg viewBox="0 0 24 24" fill="none" className={className} xmlns="http://www.w3.org/2000/svg">
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    className={className}
+    xmlns="http://www.w3.org/2000/svg"
+  >
     <circle cx="12" cy="8" r="3.5" stroke="currentColor" strokeWidth="1.6" />
-    <path d="M4.5 20 c1.5 -4 4 -6 7.5 -6 s6 2 7.5 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    <path
+      d="M4.5 20 c1.5 -4 4 -6 7.5 -6 s6 2 7.5 6"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+    />
   </svg>
 );
 
 const EyeIcon: React.FC<{ className?: string }> = ({ className }) => (
-  <svg viewBox="0 0 24 24" fill="none" className={className} xmlns="http://www.w3.org/2000/svg">
-    <path d="M2.5 12 C5 7.5 8.5 5.5 12 5.5 S19 7.5 21.5 12 C19 16.5 15.5 18.5 12 18.5 S5 16.5 2.5 12Z" stroke="currentColor" strokeWidth="1.6" />
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    className={className}
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <path
+      d="M2.5 12 C5 7.5 8.5 5.5 12 5.5 S19 7.5 21.5 12 C19 16.5 15.5 18.5 12 18.5 S5 16.5 2.5 12Z"
+      stroke="currentColor"
+      strokeWidth="1.6"
+    />
     <circle cx="12" cy="12" r="2.7" stroke="currentColor" strokeWidth="1.6" />
   </svg>
 );
 
 const EyeOffIcon: React.FC<{ className?: string }> = ({ className }) => (
-  <svg viewBox="0 0 24 24" fill="none" className={className} xmlns="http://www.w3.org/2000/svg">
-    <path d="M2.5 12 C5 7.5 8.5 5.5 12 5.5 S19 7.5 21.5 12 C19 16.5 15.5 18.5 12 18.5 S5 16.5 2.5 12Z" stroke="currentColor" strokeWidth="1.6" />
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    className={className}
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <path
+      d="M2.5 12 C5 7.5 8.5 5.5 12 5.5 S19 7.5 21.5 12 C19 16.5 15.5 18.5 12 18.5 S5 16.5 2.5 12Z"
+      stroke="currentColor"
+      strokeWidth="1.6"
+    />
     <circle cx="12" cy="12" r="2.7" stroke="currentColor" strokeWidth="1.6" />
-    <path d="M4 20 L20 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    <path
+      d="M4 20 L20 4"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+    />
   </svg>
 );
 
 const AlertIcon: React.FC<{ className?: string }> = ({ className }) => (
-  <svg viewBox="0 0 24 24" fill="none" className={className} xmlns="http://www.w3.org/2000/svg">
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    className={className}
+    xmlns="http://www.w3.org/2000/svg"
+  >
     <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.6" />
-    <path d="M12 8v5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    <path
+      d="M12 8v5"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+    />
     <circle cx="12" cy="16" r="0.9" fill="currentColor" />
   </svg>
 );
 
 const CheckIcon: React.FC<{ className?: string }> = ({ className }) => (
-  <svg viewBox="0 0 24 24" fill="none" className={className} xmlns="http://www.w3.org/2000/svg">
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    className={className}
+    xmlns="http://www.w3.org/2000/svg"
+  >
     <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.6" />
-    <path d="M8 12.5 L10.7 15 L16 9.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    <path
+      d="M8 12.5 L10.7 15 L16 9.5"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
   </svg>
 );
 
 const SpinnerIcon: React.FC<{ className?: string }> = ({ className }) => (
-  <svg viewBox="0 0 24 24" fill="none" className={className} xmlns="http://www.w3.org/2000/svg">
-    <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2.5" strokeOpacity="0.25" />
-    <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    className={className}
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <circle
+      cx="12"
+      cy="12"
+      r="9"
+      stroke="currentColor"
+      strokeWidth="2.5"
+      strokeOpacity="0.25"
+    />
+    <path
+      d="M21 12a9 9 0 0 0-9-9"
+      stroke="currentColor"
+      strokeWidth="2.5"
+      strokeLinecap="round"
+    />
   </svg>
 );
 
