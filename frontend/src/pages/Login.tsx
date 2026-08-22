@@ -12,6 +12,7 @@ import {
   CheckIcon,
   SpinnerIcon,
   MapPinIcon,
+  GlobeIcon,
 } from "../components/ui/Icons";
 
 type Mode = "login" | "signup";
