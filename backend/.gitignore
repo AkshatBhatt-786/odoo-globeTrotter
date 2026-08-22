@@ -1,0 +1,11 @@
+# python virtual environments
+venv/
+env/
+
+# database files (everyone should have their own local copy)
+*.db
+globetrotter.db
+
+# python cache files
+__pycache__/
+*.pyc
