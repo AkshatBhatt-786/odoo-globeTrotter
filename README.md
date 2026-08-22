@@ -1,74 +1,123 @@
-# 🌍 GlobeTrotter
+# GlobeTrotter
 
-Welcome to the GlobeTrotter repository! This document explains our project architecture so the entire team can build, run, and collaborate without any conflicts during the hackathon.
+**Plan less. Travel more.**  
+GlobeTrotter is a personalized travel planning application designed to simplify the process of planning and managing multi-city trips, with a special focus on Incredible India.
 
-## 🚀 Tech Stack
-* **Frontend:** React + TypeScript + Vite + Tailwind CSS v4
-* **Backend:** Flask (Python) + Raw SQLite3 Queries (No ORM)
+Created as a Hackathon Project.
 
----
+![GlobeTrotter](frontend/public/assets/hero-bg.jpg)
 
-## 📁 Project Architecture
+## The Problem
+Planning a trip involving multiple cities can become complicated. Travelers typically have to juggle destinations, travel dates, daily activities, budgets, and schedules across spreadsheets, notes apps, and booking sites. 
 
-The repository is split into two completely isolated folders. **Do not put frontend code in the backend, and vice versa.**
+## Our Solution
+GlobeTrotter provides users with a single, unified platform to:
+- Create multi-city trips easily
+- Add multiple destinations and stops
+- Schedule day-by-day activities
+- Estimate and visualize expenses with a budget breakdown (INR)
+- Discover curated Indian destinations (e.g. Golden Triangle, Kerala Backwaters)
+- Share travel itineraries with friends and family
 
-### 1. The Backend (`/backend`)
-This is our Flask API. It runs on `http://127.0.0.1:5000`.
+## Our Approach
+Our primary focus was to build a clean, highly functional, and modular application within the hackathon time constraints. We took a user-centric approach:
+1. **Design First:** We started with UI/UX mockups focusing on readability and simplicity, ensuring that users wouldn't feel overwhelmed when planning complex itineraries.
+2. **Modular Architecture:** We decoupled the frontend and backend. The React frontend is completely component-driven (Cards, Modals, Badges) making it highly reusable, while the Flask backend uses modular routing (Blueprints) and strict payload validators.
+3. **Data Localization:** We localized the user experience to an Indian context by adopting the Rupee for budgeting and showcasing curated Indian travel circuits to immediately inspire the user upon logging in.
 
-* `app.py`: The main server file. It registers our API routes (`/api/v1/...`).
-* `database.py`: Contains our raw SQLite3 connection and the `init_db()` function which builds our tables (Users, Trips, Stops, Activities).
-* `routes/`: This is where our API endpoints live.
-  * `auth.py`: Handles `/api/v1/auth/login` and `/register`.
-  * `trips.py`: Handles everything related to creating trips, adding stops, and fetching the itinerary.
+## System Workflow & Architecture
 
-### 2. The Frontend (`/frontend`)
-This is our React application. It runs on `http://localhost:5173`.
+```mermaid
+graph TD
+    %% User Flow
+    User([Traveler]) -->|Logs in / Signs up| Frontend
+    
+    %% Frontend Components
+    subgraph Frontend [React 19 + Vite]
+        Auth[Auth Module]
+        Dash[Dashboard]
+        Builder[Itinerary Builder]
+        Share[Public Share Page]
+    end
+    
+    %% Internal Routing
+    Frontend --> Auth
+    Auth --> Dash
+    Dash -->|Creates Trip| Builder
+    Builder -->|Generates Link| Share
+    
+    %% API Calls
+    Dash <-->|REST API| Backend
+    Builder <-->|REST API| Backend
+    Share <-->|Read-only API| Backend
 
-* `src/api/client.ts`: The global Axios client. Use `apiClient.post(...)` or `apiClient.get(...)` to talk to the backend. It automatically points to `http://127.0.0.1:5000/api/v1/`.
-* `src/pages/`: The main screens of our application.
-  * `Login.tsx`: The Auth screen.
-  * `Dashboard.tsx`: Where users see their created trips.
-  * `ItineraryBuilder.tsx`: The UI for adding cities and activities to a trip.
-* `src/App.tsx`: Our React Router. It controls the navigation bar and which page is currently visible.
-* `src/index.css`: Where our Tailwind v4 theme is configured (Custom Purple/White professional theme).
+    %% Backend Architecture
+    subgraph Backend [Python Flask Backend]
+        API[API Router / Blueprints]
+        Valid[Data Validators]
+        DB[(SQLite Database)]
+    end
+    
+    %% Backend Flow
+    API --> Valid
+    Valid --> DB
+```
 
----
+## Features
+* **Interactive Dashboard:** View upcoming trips, active travel days, and discover top recommended destinations.
+* **Smart Itinerary Builder:** Add cities, organize dates, and schedule daily activities seamlessly.
+* **Budget Tracking:** Track category-wise expenses (Accommodation, Transport, Food, Sightseeing) with a real-time progress bar and total cost estimations.
+* **Public Sharing:** Generate a shareable link so your friends and family can view your beautiful itinerary.
+* **Responsive Design:** Clean, modern, and accessible UI built with Tailwind CSS.
 
-## 💻 How to Run the Project Locally
+## Tech Stack
+**Frontend:**
+* React 19
+* TypeScript
+* Vite 8
+* Tailwind CSS 4
+* Lucide React Icons
 
-You need **two** terminal windows open to run this app (one for the backend, one for the frontend).
+**Backend:**
+* Python Flask
+* SQLite (Raw SQL)
+* Flask-CORS
 
-### Terminal 1: Start the Backend
+## Team
+Our team collaborated seamlessly across different domains to bring GlobeTrotter to life:
+
+* **[Your Name]** – **Full Stack Development**
+  * Architected the core system, integrated the frontend with the backend, and managed the database schema.
+* **Nisarg Patel B** – **Frontend Development**
+  * Built the interactive React UI, implemented Tailwind styling, and developed the complex Itinerary Builder components.
+* **Nisarg Patel** – **Backend Development**
+  * Created the Flask REST API, implemented routing blueprints, and developed robust data validation for trips and activities.
+* **Khusi** – **UI/UX Design & Media**
+  * Designed the application logo, crafted the user experience flow, and produced the project's video presentation.
+
+## Getting Started
+
+### Prerequisites
+- Node.js (v18+)
+- Python (3.8+)
+
+### 1. Start the Backend
 ```bash
 cd backend
-
-# Create and activate virtual environment (Windows)
 python -m venv venv
-venv\Scripts\activate
-
-# Install dependencies and start server
+source venv/bin/activate  # On Windows: venv\Scripts\activate
 pip install -r requirements.txt
 python app.py
 ```
+*The backend will run on http://localhost:5000*
 
-### Terminal 2: Start the Frontend
+### 2. Start the Frontend
 ```bash
 cd frontend
-
-# Install dependencies and start Vite dev server
 npm install
 npm run dev
 ```
+*The frontend will run on http://localhost:5173*
 
----
-
-## 🤝 Collaboration & Git Rules (IMPORTANT)
-To ensure we don't get merge conflicts during the hackathon, please follow this rule:
-1. **Never code directly on the `main` branch.**
-2. When starting a task, create a branch: `git checkout -b feature/your-feature-name` (e.g., `feature/login-ui`).
-3. Push your branch to GitHub and click "Merge Pull Request".
-4. Before starting your next feature, ALWAYS run:
-   ```bash
-   git checkout main
-   git pull origin main
-   ```
+## License
+This project was built for a hackathon. All rights reserved by the team.
