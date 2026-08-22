@@ -1,18 +1,20 @@
 import sqlite3
 
-# Helper function to connect to the database
+# * 1. DATABASE CONNECTION (Helper for creating connections)
 def get_db_connection():
+    # connecting to the local sqlite file
     conn = sqlite3.connect('globetrotter.db')
-    # This allows us to access columns by name (e.g., row['email'])
+    
+    # allowing us to access columns by dictionary keys (e.g., row['email'])
     conn.row_factory = sqlite3.Row 
     return conn
 
-# Function to run our raw SQL CREATE TABLE queries
+# * 2. INITIALIZE TABLES (Creates schema if it does not exist)
 def init_db():
     conn = get_db_connection()
     cursor = conn.cursor()
 
-    # It creates USERS table
+    # executing RAW SQL to create users table
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS users (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -23,7 +25,7 @@ def init_db():
         )
     ''')
 
-    # It creates TRIPS table
+    # executing RAW SQL to create trips table
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS trips (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -36,7 +38,7 @@ def init_db():
         )
     ''')
 
-    # It creates STOPS table
+    # executing RAW SQL to create stops table
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS stops (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -49,7 +51,7 @@ def init_db():
         )
     ''')
 
-    # Create ACTIVITIES table
+    # executing RAW SQL to create activities table
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS activities (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -62,6 +64,7 @@ def init_db():
         )
     ''')
 
+    # committing changes to the database
     conn.commit()
     conn.close()
-    print("Database and tables initialized successfully!")
+    print("Database (v1) initialized successfully!")
